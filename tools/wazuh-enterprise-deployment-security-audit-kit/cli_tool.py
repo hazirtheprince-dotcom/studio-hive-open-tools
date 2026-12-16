@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
-"""Wazuh Enterprise Deployment & Security Audit Kit — Open-Source Zero-Dependency CLI Helper (MIT License).
+"""Wazuh Enterprise Deployment & Security Audit Kit — Live HTTPS & Security Headers Auditor CLI (MIT).
 Interactive Browser Tool: https://hive-studio-fr.pages.dev/wazuh-enterprise-deployment-security-audit-kit/outil-gratuit.html
-Complete Toolkit & Documentation: https://hive-studio-fr.pages.dev/wazuh-enterprise-deployment-security-audit-kit/
+Full Kit & Docs: https://hive-studio-fr.pages.dev/wazuh-enterprise-deployment-security-audit-kit/
 """
-import argparse, json, re, sys
+import argparse, json, urllib.request
 
-def check_be_vat(vat: str) -> dict:
-    v = re.sub(r"[\s.\-]", "", vat.upper())
-    m = re.match(r"^BE([01]\d{7})(\d{2})$", v)
-    if not m:
-        return {"input": v, "valid": False, "reason": "INVALID_FORMAT"}
-    exp = 97 - (int(m.group(1)) % 97)
-    return {"input": v, "valid": int(m.group(2)) == exp, "expected_check": f"{exp:02d}"}
+REQUIRED_HEADERS = ["strict-transport-security", "content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy"]
+
+def audit_url(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": "StudioHIVE-CLI-Auditor/1.0"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        hdrs = {k.lower(): v for k, v in r.headers.items()}
+        present = [h for h in REQUIRED_HEADERS if h in hdrs]
+        missing = [h for h in REQUIRED_HEADERS if h not in hdrs]
+        score = round(len(present) / len(REQUIRED_HEADERS) * 100)
+        return {"url": url, "status": r.status, "https": url.startswith("https://"), "score_100": score, "present": present, "missing": missing}
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Wazuh Enterprise Deployment & Security Audit Kit")
-    p.add_argument("--vat", help="Belgian VAT number (e.g. BE0403170701)")
-    p.add_argument("--info", action="store_true", help="Print live interactive tool URL")
+    p.add_argument("--url", help="Target HTTPS URL to audit (e.g. https://example.com)")
     args = p.parse_args()
-    if args.vat:
-        print(json.dumps(check_be_vat(args.vat), indent=2))
+    if args.url:
+        print(json.dumps(audit_url(args.url), indent=2))
         return
     print(json.dumps({"tool": "Wazuh Enterprise Deployment & Security Audit Kit", "interactive_url": "https://hive-studio-fr.pages.dev/wazuh-enterprise-deployment-security-audit-kit/outil-gratuit.html", "full_pack": "https://hive-studio-fr.pages.dev/wazuh-enterprise-deployment-security-audit-kit/"}, indent=2))
 
