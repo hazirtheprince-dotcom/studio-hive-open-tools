@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
-"""API de Validation d'Identité Nationale (Micro-API) — Open-Source Zero-Dependency CLI Helper (MIT License).
+"""API de Validation d'Identité Nationale (Micro-API) — Zero-Dependency JSON / OpenAPI Validator CLI (MIT).
 Interactive Browser Tool: https://hive-apis-hub.pages.dev/api-validation-identite-nationale-micro-api/outil-gratuit.html
-Complete Toolkit & Documentation: https://hive-apis-hub.pages.dev/api-validation-identite-nationale-micro-api/
+Full Kit & Docs: https://hive-apis-hub.pages.dev/api-validation-identite-nationale-micro-api/
 """
-import argparse, json, re, sys
+import argparse, json, pathlib, sys
 
-def check_be_vat(vat: str) -> dict:
-    v = re.sub(r"[\s.\-]", "", vat.upper())
-    m = re.match(r"^BE([01]\d{7})(\d{2})$", v)
-    if not m:
-        return {"input": v, "valid": False, "reason": "INVALID_FORMAT"}
-    exp = 97 - (int(m.group(1)) % 97)
-    return {"input": v, "valid": int(m.group(2)) == exp, "expected_check": f"{exp:02d}"}
+def audit_spec(path: pathlib.Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    keys = list(data.keys()) if isinstance(data, dict) else []
+    is_openapi = isinstance(data, dict) and ("openapi" in data or "swagger" in data) and "paths" in data
+    paths_count = len(data.get("paths") or {}) if isinstance(data, dict) else 0
+    return {"file": str(path), "valid_json": True, "is_openapi": is_openapi, "paths_count": paths_count, "top_keys": keys[:12]}
 
 def main() -> None:
     p = argparse.ArgumentParser(description="API de Validation d'Identité Nationale (Micro-API)")
-    p.add_argument("--vat", help="Belgian VAT number (e.g. BE0403170701)")
-    p.add_argument("--info", action="store_true", help="Print live interactive tool URL")
+    p.add_argument("file", nargs="?", help="Path to JSON / OpenAPI / package.json file to validate")
     args = p.parse_args()
-    if args.vat:
-        print(json.dumps(check_be_vat(args.vat), indent=2))
+    if args.file:
+        print(json.dumps(audit_spec(pathlib.Path(args.file)), indent=2))
         return
     print(json.dumps({"tool": "API de Validation d'Identité Nationale (Micro-API)", "interactive_url": "https://hive-apis-hub.pages.dev/api-validation-identite-nationale-micro-api/outil-gratuit.html", "full_pack": "https://hive-apis-hub.pages.dev/api-validation-identite-nationale-micro-api/"}, indent=2))
 
