@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studio-hive-eu-tools"
+version = "1.0.0"
+description = "Zero-dependency EU-27 VAT, ISO 13616 IBAN, Peppol UBL & EPC SEPA QR CLI tools by Studio HIVE Digital."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+keywords = ["vat", "iban", "peppol", "sepa", "eu-compliance", "belgium"]
+
+[project.urls]
+Homepage = "https://hive-apis-hub.pages.dev/vat-eu/index.html"
+Repository = "https://github.com/hazirtheprince-dotcom/studio-hive-open-tools"
