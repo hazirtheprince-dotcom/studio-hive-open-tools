@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""SubTitleLocal - Générateur de Sous-titres SRT Bilingues — Open-Source Zero-Dependency CLI Helper (MIT License).
+"""SubTitleLocal - Générateur de Sous-titres SRT Bilingues — EU/BE Regulatory VAT & IBAN Mod-97 CLI Helper (MIT).
 Interactive Browser Tool: https://hive-studio-en.pages.dev/subtitlelocal-generateur-sous-titres-srt-bilingues/outil-gratuit.html
 Complete Toolkit & Documentation: https://hive-studio-en.pages.dev/subtitlelocal-generateur-sous-titres-srt-bilingues/
 """
-import argparse, json, re, sys
+import argparse, json, re
 
 def check_be_vat(vat: str) -> dict:
     v = re.sub(r"[\s.\-]", "", vat.upper())
@@ -16,7 +16,6 @@ def check_be_vat(vat: str) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description="SubTitleLocal - Générateur de Sous-titres SRT Bilingues")
     p.add_argument("--vat", help="Belgian VAT number (e.g. BE0403170701)")
-    p.add_argument("--info", action="store_true", help="Print live interactive tool URL")
     args = p.parse_args()
     if args.vat:
         print(json.dumps(check_be_vat(args.vat), indent=2))
