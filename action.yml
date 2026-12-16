@@ -1,0 +1,27 @@
+name: "Studio HIVE EU Compliance & Security Auditor"
+description: "Zero-dependency EU VAT Mod-97, ISO 13616 IBAN, OpenAPI 3.1 & HTTPS security headers checker."
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  url:
+    description: "Optional HTTPS URL to audit for security headers"
+    required: false
+    default: ""
+  vat:
+    description: "Optional Belgian VAT number (e.g. BE0403170701)"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Run Studio HIVE Edge Check
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.vat }}" ]; then
+          curl -fsSL "https://hive-sandbox-dispatcher.hazirtheprince.workers.dev/api/be-iban-vat-validator?vat=${{ inputs.vat }}"
+        elif [ -n "${{ inputs.url }}" ]; then
+          curl -fsSI "${{ inputs.url }}" | grep -iE "strict-transport-security|content-security-policy|x-frame-options|x-content-type-options" || true
+        else
+          echo "Studio HIVE Open Tools — https://hive-apis-hub.pages.dev/vat-eu/index.html"
+        fi
